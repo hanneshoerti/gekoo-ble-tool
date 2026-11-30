@@ -111,7 +111,7 @@ node test/bridge.test.cjs     # Android-Brücke mit gefälschter nativer Seite (
 node test/live.test.cjs       # Live-Ansicht, AutoConnect, Neuverbinden (Server auf :8765)
 node test/gps.test.cjs        # GPS-Vergleich, Kalibrier-Messung, Positions-Fallback (Server auf :8765, ca. 90 s)
 node test/vergleich.test.cjs  # skalierte Parameter, Warnungen Gasgriff, Vergleich seit letztem Lesen (ca. 40 s)
-node test/ridingmode.test.cjs # Gaskennlinie als Auswahl (Wort 29, Bits 14/0)
+node test/ridingmode.test.cjs # Gasannahme (Riding mode) als Auswahl (Wort 29, Bits 14/0)
 node test/tacho.test.cjs      # Reifenumfang → Tacho-Faktor → schreiben (Server auf :8765)
 node test/e2e.test.cjs        # Browser-Test gegen den simulierten Controller (braucht Playwright + laufenden Server auf :8765)
 node tools/make-demo-data.js  # demo-data.js aus dem Mitschnitt neu erzeugen

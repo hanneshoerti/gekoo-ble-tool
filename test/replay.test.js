@@ -90,11 +90,11 @@ console.log('Beispiel H-Gang:', Object.fromEntries(Object.entries(h[0]).filter((
 // Gaskennlinie (Wort 29, Bit 14 + Bit 0) – Werte vom Nutzer mit der Original-App ermittelt
 {
   const P = PARAMS.find((p) => p.i === 29);
-  assert.equal(fmtUnit(P, blocks[0][29]), 'Linear', 'Mitschnitt 6.11.: Linear');
-  assert.equal(fmtUnit(P, 0x80c2), 'Linear');
-  assert.equal(fmtUnit(P, 0xc0c2), 'Motion');
-  assert.equal(fmtUnit(P, 0xc0c3), 'Violent');
-  assert.equal(fmtUnit(P, 0x80c3), 'Soft');
+  assert.equal(fmtUnit(P, blocks[0][29]), 'Gleichmäßig (Linear)', 'Mitschnitt 6.11.: Linear');
+  assert.equal(fmtUnit(P, 0x80c2), 'Gleichmäßig (Linear)');
+  assert.equal(fmtUnit(P, 0xc0c2), 'Sportlich (Motion)');
+  assert.equal(fmtUnit(P, 0xc0c3), 'Aggressiv (Violent)');
+  assert.equal(fmtUnit(P, 0x80c3), 'Sanft (Soft)');
   assert.equal(withOption(P, 0x80c2, 0x4001), 0xc0c3, 'Linear → Violent');
   assert.equal(withOption(P, 0xc0c3, 0x0000), 0x80c2, 'Violent → Linear, andere Bits bleiben');
   assert.equal(withOption(P, 0xffff, 0x0001), 0xbfff, 'fremde Bits unangetastet');

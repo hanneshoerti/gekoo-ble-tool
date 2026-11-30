@@ -135,9 +135,10 @@ export const PARAMS = [
   { i: 3, name: 'Gasgriff: Vollgas-Spannung', unit: 'V', scale: 2450, decimals: 2, min: 1.5, max: 4.8, conf: 'ok', group: 'Gasgriff',
     help: '„Full throttle voltage“. Ab hier gibt der Controller Vollgas. Sollte etwas UNTER der höchsten Spannung des Griffs liegen, sonst erreichst du nie Vollgas.' },
   // Auswahl über Bits: mask = betroffene Bits, options[].v = Bitmuster. Übrige Bits des Worts bleiben unverändert.
-  { i: 29, name: 'Gaskennlinie (Riding mode)', unit: '', mask: 0x4001, min: 0, max: 65535, conf: 'ok', group: 'Gasgriff',
-    options: [{ v: 0x0000, label: 'Linear' }, { v: 0x0001, label: 'Soft' }, { v: 0x4000, label: 'Motion' }, { v: 0x4001, label: 'Violent' }],
-    help: 'Wie der Gasgriff anspricht. Linear: gleichmäßig · Soft: unten sanft · Motion: sportlich · Violent: sehr direkt. (Wort 29, Bit 14 und Bit 0)' },
+  { i: 29, name: 'Gasannahme', unit: '', mask: 0x4001, min: 0, max: 65535, conf: 'ok', group: 'Gasgriff',
+    options: [{ v: 0x0001, label: 'Sanft (Soft)' }, { v: 0x0000, label: 'Gleichmäßig (Linear)' },
+              { v: 0x4000, label: 'Sportlich (Motion)' }, { v: 0x4001, label: 'Aggressiv (Violent)' }],
+    help: '„Riding mode“: wie der Roller auf den Gasgriff reagiert. Sanft: wenig Gas gibt wenig Leistung, gut zum Rangieren · Gleichmäßig: Leistung wächst gleichmäßig mit dem Gasgriff · Sportlich: schon wenig Gas gibt viel Leistung · Aggressiv: sehr direkt, fast wie an/aus. (Wort 29, Bit 14 und Bit 0)' },
   { i: 5, name: 'Sanftanlauf', unit: 's', scale: 4096 / 15, decimals: 2, min: 0, max: 20, conf: 'ok', group: 'Gasgriff',
     help: '„Soft start time“. So lange braucht der Controller, um nach dem Gasgeben auf volle Leistung hochzufahren. Kleiner = direkter.' },
   { i: 6, name: 'Sanftanlauf rückwärts', unit: 's', scale: 4096 / 15, decimals: 2, min: 0, max: 20, conf: 'ok', group: 'Rückwärtsgang',
