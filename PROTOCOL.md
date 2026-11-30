@@ -52,6 +52,7 @@ Schreibablauf der Original-App: `aa 21 00 01` → Antwort abwarten → Block in 
 | 4 | Gasgriff Leerlauf-Spannung „Idle throttle voltage“: Rohwert ÷ 2450 → V | **sicher** | 2450 = 1,00 V |
 | 5 | Sanftanlauf „Soft start time“: Rohwert × 15 ÷ 4096 → s | **sicher** | 240 = 0,88 s |
 | 6 | Sanftanlauf rückwärts (Reverse „Soft start time“): Rohwert × 15 ÷ 4096 → s | **sicher** | 999 = 3,66 s |
+| 29 | Bitfeld. **Bit 14 + Bit 0 = Gaskennlinie „Riding mode“**: Linear 0/0, Soft 0/1, Motion 1/0, Violent 1/1 | **bestätigt** (Soft per Ausschluss) | 0x80C2 = Linear |
 | 7 | Tacho-Korrekturfaktor „One-line coefficient“ (%) | **sicher** | 100 → 137 |
 | 11 / 12 / 13 | Höchstdrehzahl H / M / L (rpm) | **sicher** | 750 / 600 / 400 |
 | 14–16 | Phasenstrom-% H/M/L | **bestätigt** | 100 / 75 / 50 |
@@ -83,10 +84,10 @@ Schreibablauf der Original-App: `aa 21 00 01` → Antwort abwarten → Block in 
 „Sicher“ heißt: Im Mitschnitt wurde genau dieser Wert in der App geändert, und genau dieses Wort hat sich geändert.
 „Bestätigt“ heißt: vom Nutzer durch Ändern und Vergleich mit der Original-App geprüft. Die restlichen „vermutet“-Felder
 wurden ebenfalls stichprobenartig mit der Original-App verglichen und passten.
-Alle übrigen Wörter (2, 8–10, 20, 25, 29–33, 42, 46, 47, 52, 58, 61, 62) sind unbekannt. Wort 29 sieht nach einem
-Bitfeld aus (Schalter wie Diebstahlsperre/Seitenständer?).
+Alle übrigen Wörter (2, 8–10, 20, 25, 30–33, 42, 46, 47, 52, 58, 61, 62) sind unbekannt. Die übrigen Bits von Wort 29
+sind vermutlich weitere Schalter (Diebstahlsperre, Seitenständer …).
 
-Noch nicht zugeordnet (Felder der Original-App): Riding mode, die Schalter unter „Startup Acceleration“ und „Park Mode“,
+Noch nicht zugeordnet (Felder der Original-App): die Schalter unter „Startup Acceleration“ und „Park Mode“,
 Model selection, One-line-/BMS-Protokoll, Shift method, Default gear, Reverse speed/torque, Over-voltage,
 Battery series/capacity/type, Bergabfahrhilfe, Direction, Sensor type, Hall-/Encoder-Reihenfolge.
 

@@ -134,6 +134,10 @@ export const PARAMS = [
     help: '„Idle throttle voltage“. Darunter gilt der Griff als „kein Gas“. Muss etwas ÜBER der Ruhespannung des Griffs liegen, sonst fährt der Roller von selbst los.' },
   { i: 3, name: 'Gasgriff: Vollgas-Spannung', unit: 'V', scale: 2450, decimals: 2, min: 1.5, max: 4.8, conf: 'ok', group: 'Gasgriff',
     help: '„Full throttle voltage“. Ab hier gibt der Controller Vollgas. Sollte etwas UNTER der höchsten Spannung des Griffs liegen, sonst erreichst du nie Vollgas.' },
+  // Auswahl über Bits: mask = betroffene Bits, options[].v = Bitmuster. Übrige Bits des Worts bleiben unverändert.
+  { i: 29, name: 'Gaskennlinie (Riding mode)', unit: '', mask: 0x4001, min: 0, max: 65535, conf: 'ok', group: 'Gasgriff',
+    options: [{ v: 0x0000, label: 'Linear' }, { v: 0x0001, label: 'Soft' }, { v: 0x4000, label: 'Motion' }, { v: 0x4001, label: 'Violent' }],
+    help: 'Wie der Gasgriff anspricht. Linear: gleichmäßig · Soft: unten sanft · Motion: sportlich · Violent: sehr direkt. (Wort 29, Bit 14 und Bit 0)' },
   { i: 5, name: 'Sanftanlauf', unit: 's', scale: 4096 / 15, decimals: 2, min: 0, max: 20, conf: 'ok', group: 'Gasgriff',
     help: '„Soft start time“. So lange braucht der Controller, um nach dem Gasgeben auf volle Leistung hochzufahren. Kleiner = direkter.' },
   { i: 6, name: 'Sanftanlauf rückwärts', unit: 's', scale: 4096 / 15, decimals: 2, min: 0, max: 20, conf: 'ok', group: 'Rückwärtsgang',
@@ -204,4 +208,10 @@ export const READ_ONLY = new Set([60, 63]); // 60 = Kennung (= Antwort auf 0x17)
 /** Rohwert ↔ Anzeigeeinheit (für Parameter mit scale) */
 export const toUnit = (p, raw) => (p?.scale ? raw / p.scale : raw);
 export const fromUnit = (p, value) => Math.round(value * (p?.scale || 1));
-export const fmtUnit = (p, raw) => (p?.scale ? toUnit(p, raw).toFixed(p.decimals ?? 2) : String(raw));
+export const optionOf = (p, raw) => p?.options?.find((o) => (raw & p.mask) === o.v);
+export const fmtUnit = (p, raw) => {
+  if (p?.options) return optionOf(p, raw)?.label ?? `? (0x${(raw & p.mask).toString(16)})`;
+  return p?.scale ? toUnit(p, raw).toFixed(p.decimals ?? 2) : String(raw);
+};
+/** Option setzen, alle anderen Bits des Worts unverändert lassen */
+export const withOption = (p, raw, v) => ((raw & ~p.mask) | v) & 0xffff;

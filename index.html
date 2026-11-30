@@ -105,6 +105,8 @@
   .inp input { width: 92px; font: 16px var(--mono); text-align: right; padding: 8px; border-radius: 8px;
     border: 1px solid var(--line); background: var(--bg); color: var(--text); }
   .inp input:disabled { opacity: .6; }
+  .inp select { font: 16px system-ui, sans-serif; padding: 8px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text); min-width: 120px; }
   .inp input.invalid { border-color: var(--bad); }
   .inp .u { font-size: 13px; color: var(--muted); width: 28px; }
   .hint { grid-column: 1 / -1; font-size: 13px; color: var(--accent); }
@@ -331,7 +333,7 @@
 <script src="android-bridge.js"></script>
 <script type="module">
 import { SERVICE_UUID, CHAR_UUID, CMD, CHUNK_DELAY_MS, FrameParser, decodeRealtime, wordsFromBlock,
-         checksumOk, buildWriteFrame, chunks, PARAMS, READ_ONLY, SCALE, toUnit, fromUnit, fmtUnit } from './gekoo.js';
+         checksumOk, buildWriteFrame, chunks, PARAMS, READ_ONLY, SCALE, toUnit, fromUnit, fmtUnit, withOption } from './gekoo.js';
 
 const $ = (id) => document.getElementById(id);
 const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join(' ');
@@ -908,8 +910,13 @@ function showExternalDiff(prev, now) {
   const when = new Date(prev.t).toLocaleString('de-AT', { dateStyle: 'short', timeStyle: 'short' });
   const lines = idx.map((i) => {
     const p = known.get(i), a = prev.words[i], b = now[i];
-    if (p) return `<li><b>${p.name}</b>: ${fmtUnit(p, a).replace('.', ',')} → ${fmtUnit(p, b).replace('.', ',')} ${p.unit} <span style="color:var(--muted)">(Wort ${i})</span></li>`;
     const bits = [...Array(16).keys()].filter((k) => ((a ^ b) >> k) & 1).map((k) => `Bit ${k} ${(b >> k) & 1 ? 'an' : 'aus'}`);
+    if (p?.options) {     // Auswahl-Feld: Label zeigen und zusätzlich geänderte fremde Bits
+      const other = (a ^ b) & ~p.mask;
+      const label = (a & p.mask) !== (b & p.mask) ? `${fmtUnit(p, a)} → ${fmtUnit(p, b)}` : 'unverändert';
+      return `<li><b>${p.name}</b>: ${label} <span style="color:var(--muted)">(Wort ${i}${other ? ` · andere Bits: 0x${a.toString(16)} → 0x${b.toString(16)} · ${bits.filter((x) => !((p.mask >> Number(x.split(' ')[1])) & 1)).join(', ')}` : ''})</span></li>`;
+    }
+    if (p) return `<li><b>${p.name}</b>: ${fmtUnit(p, a).replace('.', ',')} → ${fmtUnit(p, b).replace('.', ',')} ${p.unit} <span style="color:var(--muted)">(Wort ${i})</span></li>`;
     return `<li><b>Wort ${i}</b> (unbekannt): ${a} → ${b} <span style="color:var(--muted)">· 0x${a.toString(16)} → 0x${b.toString(16)} · ${bits.join(', ')}</span></li>`;
   });
   box.innerHTML = `<b>Seit dem letzten Lesen (${when}) am Controller geändert:</b><ul style="margin:6px 0 8px;padding-left:18px">${lines.join('')}</ul>
@@ -993,7 +1000,29 @@ function renderParams() {
   updateSavebar();
 }
 
+function optionRow(p) {
+  const row = document.createElement('div');
+  row.className = 'prm';
+  const cur = fmtUnit(p, edited[p.i]);
+  const opts = p.options.map((o) => `<option value="${o.v}"${fmtUnit(p, edited[p.i]) === o.label ? ' selected' : ''}>${o.label}</option>`).join('')
+    + (p.options.some((o) => o.label === cur) ? '' : `<option value="" selected disabled>${cur}</option>`);
+  row.innerHTML = `
+    <div><div class="name">${p.name}</div>
+      <div class="meta">Wort ${p.i} · Original ${fmtUnit(p, original[p.i])}</div></div>
+    <div class="inp"><select>${opts}</select></div>
+    <div class="help">${p.help}</div>`;
+  const sel = row.querySelector('select');
+  sel.addEventListener('change', () => {
+    edited[p.i] = withOption(p, edited[p.i], Number(sel.value));
+    row.classList.toggle('changed', edited[p.i] !== original[p.i]);
+    updateSavebar();
+  });
+  row.classList.toggle('changed', edited[p.i] !== original[p.i]);
+  return row;
+}
+
 function paramRow(p) {
+  if (p.options) return optionRow(p);
   const row = document.createElement('div');
   row.className = 'prm';
   const ro = READ_ONLY.has(p.i) || (!$('expert').checked && (p.group === 'Experte'));

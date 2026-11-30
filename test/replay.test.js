@@ -1,7 +1,7 @@
 // Spielt einen echten Mitschnitt (App ↔ Controller) durch das Protokoll-Modul.
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { FrameParser, decodeRealtime, wordsFromBlock, checksumOk, buildWriteFrame, chunks, PARAMS, fmtUnit, fromUnit } from '../gekoo.js';
+import { FrameParser, decodeRealtime, wordsFromBlock, checksumOk, buildWriteFrame, chunks, PARAMS, fmtUnit, fromUnit, withOption } from '../gekoo.js';
 
 const lines = readFileSync(new URL('./fixtures/session.txt', import.meta.url), 'utf8').trim().split('\n');
 const hex = (s) => Uint8Array.from(s.split(' ').map((h) => parseInt(h, 16)));
@@ -85,4 +85,18 @@ console.log('Beispiel H-Gang:', Object.fromEntries(Object.entries(h[0]).filter((
   assert.equal(fromUnit(P(5), 1.0), 273);
   assert.equal(fmtUnit(P(11), 750), '750', 'unskalierte Parameter bleiben ganze Zahlen');
   console.log('OK – Skalierung Gasgriff/Sanftanlauf stimmt mit der Original-App überein');
+}
+
+// Gaskennlinie (Wort 29, Bit 14 + Bit 0) – Werte vom Nutzer mit der Original-App ermittelt
+{
+  const P = PARAMS.find((p) => p.i === 29);
+  assert.equal(fmtUnit(P, blocks[0][29]), 'Linear', 'Mitschnitt 6.11.: Linear');
+  assert.equal(fmtUnit(P, 0x80c2), 'Linear');
+  assert.equal(fmtUnit(P, 0xc0c2), 'Motion');
+  assert.equal(fmtUnit(P, 0xc0c3), 'Violent');
+  assert.equal(fmtUnit(P, 0x80c3), 'Soft');
+  assert.equal(withOption(P, 0x80c2, 0x4001), 0xc0c3, 'Linear → Violent');
+  assert.equal(withOption(P, 0xc0c3, 0x0000), 0x80c2, 'Violent → Linear, andere Bits bleiben');
+  assert.equal(withOption(P, 0xffff, 0x0001), 0xbfff, 'fremde Bits unangetastet');
+  console.log('OK – Gaskennlinie Linear/Soft/Motion/Violent');
 }
